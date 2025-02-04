@@ -1,6 +1,11 @@
 import numpy as np
-from geo import KNearestNeighbors
+from geo import KNearestNeighbors, _compute_distance_matrix
 from pca import PCA
+import matplotlib.pyplot as plt
+from scipy.sparse.csgraph import dijkstra
+
+ 
+
 
 class Isomap:
     """
@@ -15,17 +20,39 @@ class Isomap:
         - n_components: int, the number of dimensions to retain in the reduced space.
         - adj_calculator: function, given a dataset, returns the adjacency matrix.
         """
-        # TODO: initialize required instance variables.
+        self.n_components = n_components
         self._adj_calculator = adj_calculator
         self._decomposer = decomposer or PCA(n_components=n_components)
 
     def _compute_geodesic_distances(self, X):
-        # TODO: Use a shortest-path algorithm to compute the geodesic distances
-        return None
+        # D = _compute_distance_matrix(X)
+        neighbors = self._adj_calculator(X)
+        
+        # G = np.where(neighbors == 1, D, np.inf)
+        # np.fill_diagonal(G, 0)
+        
+        # # Step 4: Compute shortest paths using the Floyd–Warshall algorithm.
+        # m = X.shape[0]
+        # for k in range(m):
+        #     # The broadcasting in this update allows for a vectorized update over i and j:
+        #     # G[i, j] = min( G[i, j], G[i, k] + G[k, j] )
+        #     G = np.minimum(G, G[:, k:k+1] + G[k:k+1, :])
+
+        # print(G.astype(int),dijkstra(neighbors,directed=False))
+        # G = G.astype(int)
+        return dijkstra(neighbors,directed=False)
 
     def _decompose(self, geodesic_distances):
-        # TODO: Apply MDS (eigen-decomposition) to the geodesic distance matrix
-        return None
+        n = geodesic_distances.shape[0]
+        D2 = np.square(geodesic_distances) 
+        I = np.eye(n)
+        J = np.ones((n, n))
+        C = I - (1.0 / n) * J
+        B = -0.5 * C @ D2 @ C
+        
+        X_transformed = self._decomposer.fit_transform(B)
+        
+        return X_transformed
 
     def fit_transform(self, X):
         """
@@ -34,18 +61,28 @@ class Isomap:
         Parameters:
         - X: numpy array, the dataset (m x n).
         """
-        # TODO: Compute the distance matrix
-
-        # TODO: Construct the adjacency graph
-
-        # TODO: Perform dimensionality reduction on geodesic distances
-        
-        # TODO: Return transformed data
-        return None
+        geodesic_distances = self._compute_geodesic_distances(X)
+        embedding = self._decompose(geodesic_distances)
+        return embedding
 
 
 if __name__ == "__main__":
-    # TODO: Load swiss roll dataset
-    # TODO: Perform Isomap
-    # TODO: Visualize the results
-    pass
+    data = np.load("datasets/swissroll.npz")
+    X = data["data"]
+    target = data.get("target")  
+    isomap = Isomap(n_components=2)
+    embedding = isomap.fit_transform(X)
+    plt.figure(figsize=(8, 6))
+    if target is not None:
+        scatter = plt.scatter(embedding[:, 0], embedding[:, 1], c=target, cmap="viridis", s=50)
+        plt.colorbar(scatter, label="Target value")
+    else:
+        plt.scatter(embedding[:, 0], embedding[:, 1], c="red", s=50)
+    
+    plt.title("Isomap 2D Embedding of Swiss Roll")
+    plt.xlabel("Component 1")
+    plt.ylabel("Component 2")
+    plt.show()
+    
+    print("Original data shape:", X.shape)
+    print("Embedding shape:", embedding.shape)

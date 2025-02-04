@@ -31,7 +31,7 @@ class PCA:
     def _decompose(self, covariance_matrix):
         """Performs eigendecomposition of the covariance matrix."""
         eigenvalues, eigenvectors = np.linalg.eigh(covariance_matrix)
-        sorted_indices = np.argsort(eigenvalues)[::-1]  # Sort in descending order
+        sorted_indices = np.argsort(eigenvalues)[::-1]  
         return eigenvalues[sorted_indices], eigenvectors[:, sorted_indices]
 
     def fit(self, X):
@@ -44,7 +44,7 @@ class PCA:
         X_centered = self._center_data(X)
         covariance_matrix = self._create_cov(X_centered)
         eigenvalues, eigenvectors = self._decompose(covariance_matrix)
-        self.components = eigenvectors[:, :self.n_components]  # Select top components
+        self.components = eigenvectors[:, :self.n_components]  
         pass
     
     def transform(self, X):
@@ -88,15 +88,13 @@ class PCA:
 
 if __name__ == "__main__":
     data = np.load("datasets/swissroll.npz")
-    target = np.load("datasets/swissroll.npz")["target"]  # Load target values
-    X = data["data"]  # Assuming 'X' is the key in the npz file
+    target = np.load("datasets/swissroll.npz")["target"]  
+    X = data["data"] 
     
-    # Perform PCA
     pca = PCA(n_components=2)
     X_transformed = pca.fit_transform(X)
     X_reconstructed = pca.inverse_transform(X_transformed)
     
-    # Visualize the results
     fig = plt.figure(figsize=(12, 5))
     ax1 = fig.add_subplot(131, projection='3d')
     ax1.scatter(X[:, 0], X[:, 1], X[:, 2], c=target, cmap='viridis', alpha=0.5)
