@@ -1,12 +1,9 @@
 import numpy as np
-from sklearn.neighbors import NearestNeighbors
-from scipy.sparse import csr_matrix, eye
-from scipy.sparse.linalg import eigsh
 import matplotlib.pyplot as plt
 from sklearn.datasets import make_swiss_roll
-
 import numpy as np
-from geo import KNearestNeighbors, _compute_distance_matrix
+from geo import KNearestNeighbors
+from dataset import load_dataset
 
 class LLE:
     """
@@ -106,6 +103,7 @@ class LLE:
 if __name__ == "__main__":
     # Step 1: Load Swiss Roll dataset
     X, color = make_swiss_roll(n_samples=1500,noise=0)  # (1500, 3)
+    X, color = load_dataset("datasets/swissroll.npz")
 
     # Step 2: Initialize and apply LLE
     lle = LLE(n_components=2, adj_calculator=KNearestNeighbors(10))  # 10 nearest neighbors
