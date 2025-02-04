@@ -1,5 +1,6 @@
 import numpy as np
-
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D
 
 class PCA:
     """
@@ -13,19 +14,25 @@ class PCA:
         Parameters:
         - n_components: int, the number of principal components to keep.
         """
-        # TODO: initialize required instance variables.
+        self.n_components = n_components
+        self.mean = None
+        self.components = None
 
     def _center_data(self, X):
-        # TODO: Compute the mean of X along axis 0 (features) and subtract it from X
-        return None
-
+        """Centers the dataset by subtracting the mean."""
+        self.mean = np.mean(X, axis=0)
+        return X - self.mean
+    
     def _create_cov(self, X):
-        # TODO: Use the formula for the covariance matrix.
-        return None
+        """Computes the covariance matrix."""
+        m = X.shape[0]  # Number of samples
+        return (X.T @ X) / m
 
     def _decompose(self, covariance_matrix):
-        # TODO: Use np.linalg.eigh to get eigenvalues and eigenvectors
-        return None
+        """Performs eigendecomposition of the covariance matrix."""
+        eigenvalues, eigenvectors = np.linalg.eigh(covariance_matrix)
+        sorted_indices = np.argsort(eigenvalues)[::-1]  # Sort in descending order
+        return eigenvalues[sorted_indices], eigenvectors[:, sorted_indices]
 
     def fit(self, X):
         """
@@ -34,11 +41,10 @@ class PCA:
         Parameters:
         - X: numpy array, the centered dataset (m x n).
         """
-        # TODO: Center the data
-
-        # TODO: Compute the covariance matrix
-
-        # TODO: Perform eigendecomposition
+        X_centered = self._center_data(X)
+        covariance_matrix = self._create_cov(X_centered)
+        eigenvalues, eigenvectors = self._decompose(covariance_matrix)
+        self.components = eigenvectors[:, :self.n_components]  # Select top components
         pass
     
     def transform(self, X):
@@ -51,10 +57,8 @@ class PCA:
         Returns:
         - transformed_data: numpy array, the data projected onto the top principal components.
         """
-        # TODO: Center the data
-
-        # TODO: Apply projection
-        return None
+        X_centered = X - self.mean
+        return X_centered @ self.components
 
     def fit_transform(self, X):
         """
@@ -79,13 +83,35 @@ class PCA:
         Returns:
         - original_data: numpy array, the reconstructed data in the original space.
         """
-        # TODO: Apply reconstruction formula
-        return None
+        return X_transformed @ self.components.T + self.mean 
 
 
 if __name__ == "__main__":
-    # TODO: Load swiss roll dataset
-    # TODO: Perform PCA
-    # TODO: Visualize the results
-    # TODO: Reconstruct dataset
-    pass
+    data = np.load("datasets/swissroll.npz")
+    target = np.load("datasets/swissroll.npz")["target"]  # Load target values
+    X = data["data"]  # Assuming 'X' is the key in the npz file
+    
+    # Perform PCA
+    pca = PCA(n_components=2)
+    X_transformed = pca.fit_transform(X)
+    X_reconstructed = pca.inverse_transform(X_transformed)
+    
+    # Visualize the results
+    fig = plt.figure(figsize=(12, 5))
+    ax1 = fig.add_subplot(131, projection='3d')
+    ax1.scatter(X[:, 0], X[:, 1], X[:, 2], c=target, cmap='viridis', alpha=0.5)
+    ax1.set_title("Original 3D Data")
+    
+    ax2 = fig.add_subplot(132)
+    ax2.scatter(X_transformed[:, 0], X_transformed[:, 1], c=target, cmap='viridis', alpha=0.5)
+    ax2.set_title("PCA Reduced Data (2D)")
+    
+
+    ax3 = fig.add_subplot(133, projection='3d')
+    ax3.scatter(X_reconstructed[:, 0], X_reconstructed[:, 1], X_reconstructed[:, 2], c=target, cmap='viridis', alpha=0.5)
+    ax3.set_title("Reconstructed 3D Data")
+
+    plt.show()
+    
+    
+    
