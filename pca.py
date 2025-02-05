@@ -17,6 +17,7 @@ class PCA:
         self.n_components = n_components
         self.mean = None
         self.components = None
+        self.explained_variance_ratio_ = None  
 
     def _center_data(self, X):
         """Centers the dataset by subtracting the mean."""
@@ -45,7 +46,13 @@ class PCA:
         covariance_matrix = self._create_cov(X_centered)
         eigenvalues, eigenvectors = self._decompose(covariance_matrix)
         self.components = eigenvectors[:, :self.n_components]  
+        total_variance = np.sum(eigenvalues)
+        self.explained_variance_ratio_ = eigenvalues / total_variance
         pass
+
+    def _cumulative_evr(self):
+        """Return the cumulative explained variance ratio."""
+        return np.cumsum(self.explained_variance_ratio_[:self.n_components])
     
     def transform(self, X):
         """
