@@ -2,6 +2,7 @@ import numpy as np
 from geo import KNearestNeighbors, _compute_distance_matrix
 from pca import PCA
 import matplotlib.pyplot as plt
+from dataset import load_dataset
 
 
 def dijkstra(distance_matrix):
@@ -76,9 +77,7 @@ class Isomap:
 
 
 if __name__ == "__main__":
-    data = np.load("datasets/swissroll.npz")
-    X = data["data"]
-    target = data.get("target")  
+    X, target = load_dataset("datasets/swissroll.npz")
     isomap = Isomap(n_components=2)
     embedding = isomap.fit_transform(X)
     plt.figure(figsize=(8, 6))
