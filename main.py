@@ -1,21 +1,54 @@
 import numpy as np
+import matplotlib.pyplot as plt
 
 from pca import PCA
 from isomap import Isomap
 from lle import LLE
+from spectral import LaplacianEigenmaps
 
-from geo import KNearestNeighbors, EpsNeighborhood
+from geo import KNearestNeighbors, _compute_distance_matrix
 from dataset import load_dataset
 from metrics import trustworthiness
 
+X, target = load_dataset("datasets/swissroll.npz") 
 
-if __name__ == "__main__":
-    # TODO: load the swiss roll dataset
-    
-    # TODO: try with different dimensionality reduction
-    # algorithms and different parameters
-    
-    # TODO: calculate trustworthiness for each combination
-    
-    # TODO: visualize and show the results
-    pass
+neighbors = [10, 20, 50]
+n_components = 2 
+
+for n_neighbors in neighbors: 
+    print(f"Running for n={n_neighbors}")
+
+    algorithms = {
+        "PCA": PCA(n_components=n_components),
+        "Isomap": Isomap(n_components=n_components, adj_calculator=KNearestNeighbors(n_neighbors)),
+        "LLE": LLE(n_components=n_components, adj_calculator=KNearestNeighbors(n_neighbors)),
+        "LaplacianEigenmaps": LaplacianEigenmaps(n_components=n_components, t=1.0, adj_calculator=KNearestNeighbors(n_neighbors))
+    }
+
+    D_original = _compute_distance_matrix(X)  
+    results = {}
+
+    plt.figure(figsize=(16, 8))
+    plt.suptitle(f"Manifold Learning with n_neighbors={n_neighbors}", fontsize=16)
+
+    for i, (name, algo) in enumerate(algorithms.items()):
+        print(f"Running {name}...")
+
+        X_embedded = algo.fit_transform(X)
+        D_embedded = _compute_distance_matrix(X_embedded)
+        score = trustworthiness(D_original, D_embedded, n_neighbors=n_neighbors)
+        results[name] = score
+
+        plt.subplot(2, 2, i + 1)
+        scatter = plt.scatter(X_embedded[:, 0], X_embedded[:, 1], c=target, cmap="viridis", s=10)
+        plt.colorbar(scatter, label="Target value")
+        plt.title(f"{name}\nTrustworthiness: {score:.4f}", fontsize=12)
+        plt.xlabel("Component 1")
+        plt.ylabel("Component 2")
+
+    plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.show()
+
+    print("\nTrustworthiness Scores:")
+    for name, score in results.items():
+        print(f"{name}: {score:.4f}")
