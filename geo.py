@@ -11,8 +11,8 @@ def _compute_distance_matrix(X):
     Returns:
     - D: numpy array of shape (m, m) where D[i, j] is the Euclidean distance between X[i] and X[j]
     """
-    sum_X = np.sum(X ** 2, axis=1)
-    D_squared = sum_X[:, np.newaxis] + sum_X[np.newaxis, :] - 2 * (X @ X.T)
+    sum_X = np.sum(X ** 2, axis=1, keepdims=True)
+    D_squared = sum_X + sum_X.T - 2 * (X @ X.T)
     D_squared[D_squared < 0] = 0.0
     D = np.sqrt(D_squared)
     return D

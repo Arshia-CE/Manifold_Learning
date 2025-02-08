@@ -16,21 +16,35 @@ def dijkstra(distance_matrix):
     - numpy array of shortest path distances between all points
     """
     n = distance_matrix.shape[0]
+    geodesic_graph = np.zeros((n, n))
     
-    for k in range(n):
-        distance_matrix = np.minimum(
-            distance_matrix, 
-            distance_matrix[:, k:k+1] + distance_matrix[k:k+1, :]
-        )
+    def single_source_dijkstra(root, graph):
+
+        distances = graph[root].copy()
+        distances[root] = 0
+        visited = np.zeros(n, dtype=bool)
+        
+        for _ in range(n):
+            current = np.argmin(np.where(visited, np.inf, distances))
+            if distances[current] == np.inf:
+                break
+            visited[current] = True
+            new_dist = distances[current] + graph[current]
+            distances = np.minimum(distances, new_dist)
+        return distances
     
-    return distance_matrix
+    for i in range(n):
+        geodesic_graph[i] = single_source_dijkstra(i, distance_matrix)
+        
+    return geodesic_graph
+
 
 class Isomap:
     """
     Isomap for dimensionality reduction by preserving geodesic distances.
     """
 
-    def __init__(self, n_components, *, adj_calculator=KNearestNeighbors(5), decomposer=None):
+    def __init__(self, n_components, *, adj_calculator=KNearestNeighbors(10), decomposer=None):
         """
         Initialize Isomap with the number of components and neighbors.
 
@@ -49,15 +63,14 @@ class Isomap:
         np.fill_diagonal(G, 0)
         return dijkstra(G)
 
+
     def _decompose(self, geodesic_distances):
         n = geodesic_distances.shape[0]
         D2 = np.square(geodesic_distances) 
-        D2 = np.nan_to_num(D2, nan=0.0, posinf=0.0, neginf=0.0)
 
-        print(geodesic_distances)
         I = np.eye(n)
-        J = np.ones((n, n)) / n
-        C = I - J
+        J = np.ones((n, n)) 
+        C = I - J / n
         B = -0.5 * C @ D2 @ C
         
         X_transformed = self._decomposer.fit_transform(B)
@@ -82,10 +95,10 @@ if __name__ == "__main__":
     embedding = isomap.fit_transform(X)
     plt.figure(figsize=(8, 6))
     if target is not None:
-        scatter = plt.scatter(embedding[:, 0], embedding[:, 1], c=target, cmap="viridis", s=50)
+        scatter = plt.scatter(embedding[:, 0], embedding[:, 1], c=target, cmap="viridis",s=15)
         plt.colorbar(scatter, label="Target value")
     else:
-        plt.scatter(embedding[:, 0], embedding[:, 1], c="red", s=50)
+        plt.scatter(embedding[:, 0], embedding[:, 1], c="red", s=15)
     
     plt.title("Isomap 2D Embedding of Swiss Roll")
     plt.xlabel("Component 1")
