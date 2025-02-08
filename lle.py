@@ -23,16 +23,13 @@ class LLE:
         
     def _compute_weights(self, X):
         n = X.shape[0]
-        # Get the neighborhood structure (binary matrix, shape (n, n))
         neighbor_matrix = self._adj_calculator(X)
         
-        # Initialize weight matrix
         W = np.zeros((n, n))
         
-        # Regularization parameter
         reg = 1e-3
         
-        # Loop over each data point (allowed outer loop)
+
         for i in range(n):
             # Find the indices of neighbors for point i
             neighbor_indices = np.where(neighbor_matrix[i] == 1)[0]
@@ -75,16 +72,12 @@ class LLE:
         I = np.eye(n)
         M = (I - W).T @ (I - W)
         
-        # Compute eigenvalues and eigenvectors of M.
         eigenvalues, eigenvectors = np.linalg.eig(M)
-        # Sort eigenvalues and eigenvectors in ascending order
         sorted_indices = np.argsort(eigenvalues.real)
         eigenvalues = eigenvalues.real[sorted_indices]
         eigenvectors = eigenvectors.real[:, sorted_indices]
         
-        # In LLE, the smallest eigenvalue is 0 (trivial solution).
-        # We discard the first eigenvector and take the next n_components eigenvectors.
-        # (Note: if multiple eigenvalues are near zero, ensure proper selection.)
+        # the smallest eigenvalue is 0 (trivial solution).
         Y = eigenvectors[:, 1:self.n_components+1]
         return Y
     
@@ -101,23 +94,23 @@ class LLE:
 
 
 if __name__ == "__main__":
-    # Step 1: Load Swiss Roll dataset
-    X, color = make_swiss_roll(n_samples=1500,noise=0)  # (1500, 3)
+
+    # X, color = make_swiss_roll(n_samples=1500,noise=0)  
     X, color = load_dataset("datasets/swissroll.npz")
 
-    # Step 2: Initialize and apply LLE
-    lle = LLE(n_components=2, adj_calculator=KNearestNeighbors(10))  # 10 nearest neighbors
-    embedding = lle.fit_transform(X)  # (1500, 2)
 
-    # Step 3: Visualize the results
+    lle = LLE(n_components=2, adj_calculator=KNearestNeighbors(10))  
+    embedding = lle.fit_transform(X) 
+
+
     plt.figure(figsize=(8, 6))
-    scatter = plt.scatter(embedding[:, 0], embedding[:, 1], c=color, cmap="Spectral", s=40)
+    scatter = plt.scatter(embedding[:, 0], embedding[:, 1], c=color, cmap="Spectral", s=15)
     plt.colorbar(scatter, label="Swiss Roll Color")
     plt.title("LLE 2D Embedding of Swiss Roll")
     plt.xlabel("Component 1")
     plt.ylabel("Component 2")
     plt.show()
 
-    # Print data shapes
+
     print("Original data shape:", X.shape)
     print("Embedding shape:", embedding.shape)
