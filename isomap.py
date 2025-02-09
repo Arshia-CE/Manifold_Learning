@@ -85,6 +85,16 @@ class Isomap:
         - X: numpy array, the dataset (m x n).
         """
         geodesic_distances = self._compute_geodesic_distances(X)
+        finite_geodesic_distances = geodesic_distances[np.isfinite(geodesic_distances)]
+        max_finite = np.max(finite_geodesic_distances)
+        min_finite = np.min(finite_geodesic_distances)
+        
+        geodesic_distances = np.nan_to_num(
+            geodesic_distances, 
+            posinf=max_finite + np.random.uniform(0, 1e-5), 
+            neginf=min_finite - np.random.uniform(0, 1e-5),
+            nan=max_finite + np.random.uniform(0, 1e-5)
+        )
         embedding = self._decompose(geodesic_distances)
         return embedding
 
