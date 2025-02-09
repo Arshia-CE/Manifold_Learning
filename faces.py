@@ -11,6 +11,7 @@ from dataset import load_dataset
 from metrics import trustworthiness
 
 
+
 X, target = load_dataset("datasets/faces.npz")
 
 neighbors = [10, 20, 49]
@@ -19,7 +20,6 @@ print(X.shape)
 for n_neighbors in neighbors:
     print(f"\nRunning for n_neighbors = {n_neighbors}")
 
-    # Define algorithms
     algorithms = {
         "PCA": PCA(n_components=n_components),
         "Isomap": Isomap(n_components=n_components, adj_calculator=KNearestNeighbors(n_neighbors)),
@@ -27,12 +27,11 @@ for n_neighbors in neighbors:
         "LaplacianEigenmaps": LaplacianEigenmaps(n_components=n_components, t=1.0, adj_calculator=KNearestNeighbors(n_neighbors))
     }
 
-    # Compute original distance matrix
     D_original = _compute_distance_matrix(X)
     results = {}
 
     # -------------------------------
-    # Dimensionality Reduction Visualization
+    #           Visualization
     # -------------------------------
     plt.figure(figsize=(16, 8))
     plt.suptitle(f"Manifold Learning on ORL Faces (n_neighbors={n_neighbors})", fontsize=16)
@@ -40,15 +39,12 @@ for n_neighbors in neighbors:
     for i, (name, algo) in enumerate(algorithms.items()):
         print(f"Running {name}...")
 
-        # Apply dimensionality reduction
         X_embedded = algo.fit_transform(X)
 
-        # Compute trustworthiness
         D_embedded = _compute_distance_matrix(X_embedded)
         score = trustworthiness(D_original, D_embedded, n_neighbors=n_neighbors)
         results[name] = score
 
-        # Scatter plot of the embeddings
         plt.subplot(2, 2, i + 1)
         scatter = plt.scatter(X_embedded[:, 0], X_embedded[:, 1], c=target, cmap="viridis", s=10)
         plt.colorbar(scatter, label="Subject ID")
@@ -60,7 +56,7 @@ for n_neighbors in neighbors:
     plt.show()
 
     # -------------------------------
-    # Trustworthiness Score Comparison
+    #         Trustworthiness 
     # -------------------------------
     print("\nTrustworthiness Scores:")
     for name, score in results.items():
@@ -76,7 +72,7 @@ for n_neighbors in neighbors:
     plt.show()
 
 # -------------------------------
-# PCA Face Reconstruction Visualization
+#                PCA 
 # -------------------------------
 pca_components = 50 
 pca = PCA(n_components=pca_components)
@@ -88,13 +84,11 @@ num_display = 12
 fig, axes = plt.subplots(2, num_display, figsize=(2*num_display, 4))
 
 for i in range(num_display):
-    # Original image
     axes[0, i].imshow(X[i].reshape(32, 32), cmap='gray')
     axes[0, i].axis("off")
     if i == 0:
         axes[0, i].set_title("Original", fontsize=10)
 
-    # Reconstructed image
     axes[1, i].imshow(X_pca_reconstructed[i].reshape(32, 32), cmap='gray')
     axes[1, i].axis("off")
     if i == 0:
@@ -104,7 +98,7 @@ plt.suptitle("Original vs. PCA-Reconstructed Faces", fontsize=14)
 plt.show()
 
 # -------------------------------
-# Cumulative Explained Variance Ratio (EVR) for PCA
+#           EVR for PCA
 # -------------------------------
 plt.figure(figsize=(8, 5))
 plt.plot(np.cumsum(pca.explained_variance_ratio_), marker="o", linestyle="-", color="b")
