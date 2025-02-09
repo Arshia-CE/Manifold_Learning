@@ -91,9 +91,9 @@ class Isomap:
         
         geodesic_distances = np.nan_to_num(
             geodesic_distances, 
-            posinf=max_finite + np.random.uniform(0, 1e-5), 
-            neginf=min_finite - np.random.uniform(0, 1e-5),
-            nan=max_finite + np.random.uniform(0, 1e-5)
+            posinf=max_finite + np.random.uniform(0, 1e-3), 
+            neginf=min_finite - np.random.uniform(0, 1e-3),
+            nan=max_finite + np.random.uniform(0, 1e-3)
         )
         embedding = self._decompose(geodesic_distances)
         return embedding
