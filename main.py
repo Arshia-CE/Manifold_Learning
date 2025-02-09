@@ -16,7 +16,7 @@ neighbors = [10, 20, 50]
 n_components = 2 
 
 for n_neighbors in neighbors: 
-    print(f"Running for n={n_neighbors}")
+    print(f"------------\nRunning for n={n_neighbors}")
 
     algorithms = {
         "PCA": PCA(n_components=n_components),
@@ -32,7 +32,7 @@ for n_neighbors in neighbors:
     plt.suptitle(f"Manifold Learning with n_neighbors={n_neighbors}", fontsize=16)
 
     for i, (name, algo) in enumerate(algorithms.items()):
-        print(f"Running {name}...")
+        print(f"\nRunning {name}...")
 
         X_embedded = algo.fit_transform(X)
         D_embedded = _compute_distance_matrix(X_embedded)
