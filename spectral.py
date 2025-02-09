@@ -31,56 +31,53 @@ class LaplacianEigenmaps:
         - embedding: numpy array of shape (n_samples, n_components)
         """
         n = X.shape[0]
-        # 1. Compute pairwise Euclidean distances
-        D = _compute_distance_matrix(X)  # shape: (n, n)
         
-        # 2. Compute the binary adjacency matrix using the provided neighbor calculator.
-        binary_adj = self._adj_calculator(X)  # shape: (n, n)
-        # Symmetrize the adjacency matrix to ensure an undirected graph
+        # distances
+        D = _compute_distance_matrix(X)  
+        
+        # binary adjacency matrix
+        binary_adj = self._adj_calculator(X) 
+        # make it symmetric to ensure an undirected graph
         binary_adj = np.maximum(binary_adj, binary_adj.T)
         
-        # 3. Build the weighted adjacency matrix using a heat kernel.
-        # For neighbors (binary_adj==1): set W_ij = exp(-||x_i - x_j||^2 / t)
-        # Otherwise, W_ij = 0.
+        # build the heat kernel and weight matrix.
+        # W_ij = exp(-||x_i - x_j||^2 / t)
         self.t = np.median(D ** 2)
         W = np.where(binary_adj == 1, np.exp(-(D ** 2) / self.t), 0)
+        # W = binary_adj
         
-        # 4. Compute the Degree matrix D_mat, where D_mat[i,i] = sum_j W_ij.
+        # Compute the Degree matrix D_mat, where D_mat[i,i] = sum_j W_ij.
         degree = np.sum(W, axis=1)
         D_mat = np.diag(degree)
         
-        L = D - W
-        D_sqrt_inv = np.diag(1.0 / np.sqrt(np.diag(D) + 1e-8))  # Avoid division by zero
+        L = D_mat - W
+        D_sqrt_inv = np.diag(1.0 / np.sqrt(np.diag(D_mat) + 1e-8))
         L_norm = D_sqrt_inv @ L @ D_sqrt_inv
 
         
-        # 5. Compute the symmetric normalized Laplacian:
-        #    L_sym = I - D^{-1/2} W D^{-1/2}.
-        # Add a small constant for numerical stability.
-        D_inv_sqrt = np.diag(1.0 / np.sqrt(degree + 1e-8))
-        L_sym = np.eye(n) - D_inv_sqrt @ W @ D_inv_sqrt
+        #       L_sym = I - D^{-1/2} W D^{-1/2}.
+        # D_sqrt_inv = np.diag(1.0 / np.sqrt(degree + 1e-8))
+        # L_sym = np.eye(n) - D_sqrt_inv @ W @ D_sqrt_inv
         
-        # 6. Compute eigenvalue decomposition of L_sym (symmetric).
-        # Use np.linalg.eigh since L_sym is symmetric.
-        eigenvalues, eigenvectors = np.linalg.eigh(L_sym)
+        # Compute eigenvalue decomposition of L_sym (symmetric).
+        eigenvalues, eigenvectors = np.linalg.eigh(L_norm)
         
-        # 7. Sort eigenvalues and eigenvectors in ascending order.
-        sorted_indices = np.argsort(eigenvalues)
-        eigenvalues = eigenvalues[sorted_indices]
+        # Sort eigenvalues and eigenvectors in ascending order
+        sorted_indices = np.argsort(eigenvalues)  
+        eigenvalues = eigenvalues[sorted_indices] 
         eigenvectors = eigenvectors[:, sorted_indices]
-        eigenvectors = D_inv_sqrt @ eigenvectors
+        eigenvectors = D_sqrt_inv @ eigenvectors
         
-        # 8. The first eigenvector (corresponding to eigenvalue 0) is trivial.
-        # Select the next n_components eigenvectors as the embedding.
+        # The first eigenvector (corresponding to eigenvalue 0) is trivial.
         self.embedding_ = eigenvectors[:, 1:self.n_components+1]
-        return -self.embedding_
+        return self.embedding_
 
 
 if __name__ == "__main__":
     X, color = load_dataset("datasets/swissroll.npz")
     
 
-    lap_eig = LaplacianEigenmaps(n_components=2, t=1.0, adj_calculator=KNearestNeighbors(10))
+    lap_eig = LaplacianEigenmaps(n_components=2, t=1.0, adj_calculator=KNearestNeighbors(20))
     embedding = lap_eig.fit_transform(X)
     
 

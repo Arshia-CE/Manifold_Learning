@@ -5,7 +5,7 @@ from pca import PCA
 from isomap import Isomap
 from lle import LLE
 from spectral import LaplacianEigenmaps
-
+ 
 from geo import KNearestNeighbors, _compute_distance_matrix
 from dataset import load_dataset
 from metrics import trustworthiness
