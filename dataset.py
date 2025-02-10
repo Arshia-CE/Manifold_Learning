@@ -21,14 +21,22 @@ def generate_plane(d=2, dim=3, classes=2, num_samples=500, noise_std=0.05):
     """
     plane = np.random.randn(d, num_samples)
     extra_dims = np.random.randn(dim - d, num_samples) * 0.01  
-
-    data = np.vstack((plane, extra_dims)).T  
-
-    data += np.random.normal(0, noise_std, size=data.shape)
-
-    labels = np.floor((data[:, 0] - np.min(data[:, 0])) / (np.max(data[:, 0]) - np.min(data[:, 0])) * classes)
     
+    data = np.vstack((plane, extra_dims)).T  
+    
+    data += np.random.normal(0, noise_std, size=data.shape)
+    
+    x_min, x_max = np.min(data[:, 0]), np.max(data[:, 0])
+    y_min, y_max = np.min(data[:, 1]), np.max(data[:, 1])
+    
+    x_step = (x_max - x_min) / 2
+    y_step = (y_max - y_min) / 2
+    
+    x_partition = (data[:, 0] - x_min) // x_step
+    y_partition = (data[:, 1] - y_min) // y_step
+    labels = x_partition + 2 * y_partition  
     return data, labels.astype(int)
+
 
 def load_dataset(path):
     dataset = np.load(path)
@@ -50,4 +58,5 @@ if __name__ == "__main__":
 
     plt.colorbar(pl)
     ax.set_title("Generated 2D Hyperplane in 3D Space")
+    plt.savefig('outs/1-2.png')
     plt.show()
