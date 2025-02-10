@@ -10,13 +10,17 @@ from geo import KNearestNeighbors, _compute_distance_matrix
 from dataset import load_dataset
 from metrics import trustworthiness
 
-X, target = load_dataset("datasets/swissroll.npz") 
+X, target = load_dataset("datasets/swissroll.npz")
+
 
 neighbors = [10, 20, 50]
-n_components = 2 
+n_components = 2  
 
-for n_neighbors in neighbors: 
-    print(f"------------\nRunning for n={n_neighbors}")
+
+trust_scores_history = {algo: [] for algo in ["PCA", "Isomap", "LLE", "LaplacianEigenmaps"]}
+
+for n_neighbors in neighbors:  
+    print(f"------------\nRunning for n_neighbors={n_neighbors}")
 
     algorithms = {
         "PCA": PCA(n_components=n_components),
@@ -34,10 +38,14 @@ for n_neighbors in neighbors:
     for i, (name, algo) in enumerate(algorithms.items()):
         print(f"\nRunning {name}...")
 
+
         X_embedded = algo.fit_transform(X)
         D_embedded = _compute_distance_matrix(X_embedded)
+        
         score = trustworthiness(D_original, D_embedded, n_neighbors=n_neighbors)
         results[name] = score
+        
+        trust_scores_history[name].append(score)
 
         plt.subplot(2, 2, i + 1)
         scatter = plt.scatter(X_embedded[:, 0], X_embedded[:, 1], c=target, cmap="viridis", s=10)
@@ -47,8 +55,14 @@ for n_neighbors in neighbors:
         plt.ylabel("Component 2")
 
     plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.savefig(f'outs/3-4-({n_neighbors}).png')
     plt.show()
 
     print("\nTrustworthiness Scores:")
     for name, score in results.items():
         print(f"{name}: {score:.4f}")
+
+print("\n===========\nAverage Trustworthiness Scores Across All Runs:")
+for name, scores in trust_scores_history.items():
+    avg_score = np.mean(scores)
+    print(f"{name}: {avg_score:.4f}")
