@@ -87,6 +87,7 @@ if __name__ == "__main__":
     plt.title("Laplacian Eigenmaps 2D Embedding of Swiss Roll")
     plt.xlabel("Component 1")
     plt.ylabel("Component 2")
+    plt.savefig('outs/5-1.png')
     plt.show()
     
     print("Original data shape:", X.shape)
