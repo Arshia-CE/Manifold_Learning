@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from dataset import load_dataset
 
 
-def dijkstra(distance_matrix):
+def dijkstra(distance_matrix, method = 'dijkstra'):
     """
     Implement Dijkstra's algorithm to find shortest paths between all points.
     
@@ -17,24 +17,34 @@ def dijkstra(distance_matrix):
     """
     n = distance_matrix.shape[0]
     geodesic_graph = np.zeros((n, n))
-    
-    def single_source_dijkstra(root, graph):
 
-        distances = graph[root].copy()
-        distances[root] = 0
-        visited = np.zeros(n, dtype=bool)
+    if method == 'dijkstra':    
+        def single_source_dijkstra(root, graph):
+
+            distances = graph[root].copy()
+            distances[root] = 0
+            visited = np.zeros(n, dtype=bool)
+            
+            for _ in range(n):
+                current = np.argmin(np.where(visited, np.inf, distances))
+                if distances[current] == np.inf:
+                    break
+                visited[current] = True
+                new_dist = distances[current] + graph[current]
+                distances = np.minimum(distances, new_dist)
+            return distances
         
-        for _ in range(n):
-            current = np.argmin(np.where(visited, np.inf, distances))
-            if distances[current] == np.inf:
-                break
-            visited[current] = True
-            new_dist = distances[current] + graph[current]
-            distances = np.minimum(distances, new_dist)
-        return distances
+        for i in range(n):
+            geodesic_graph[i] = single_source_dijkstra(i, distance_matrix)
+
+    elif method =='floyd':
+        geodesic_graph = distance_matrix.copy()
+        for k in range(n):
+            geodesic_graph = np.minimum(
+                geodesic_graph, 
+                geodesic_graph[:, k:k+1] + geodesic_graph[k:k+1, :]
+            )
     
-    for i in range(n):
-        geodesic_graph[i] = single_source_dijkstra(i, distance_matrix)
         
     return geodesic_graph
 
@@ -113,6 +123,7 @@ if __name__ == "__main__":
     plt.title("Isomap 2D Embedding of Swiss Roll")
     plt.xlabel("Component 1")
     plt.ylabel("Component 2")
+    plt.savefig('outs/2-4.png')
     plt.show()
     
     print("Original data shape:", X.shape)
