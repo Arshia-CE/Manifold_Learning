@@ -53,6 +53,7 @@ for n_neighbors in neighbors:
         plt.ylabel("Component 2")
 
     plt.tight_layout(rect=[0, 0, 1, 0.95])
+    plt.savefig(f'outs/4-1-({n_neighbors}).png')
     plt.show()
 
     # -------------------------------
@@ -69,6 +70,7 @@ for n_neighbors in neighbors:
     plt.ylim(0, 1)
     for i, score in enumerate(results.values()):
         plt.text(i, score + 0.02, f"{score:.3f}", ha='center', fontsize=12)
+    plt.savefig(f'outs/4-2-({n_neighbors}).png')
     plt.show()
 
 # -------------------------------
@@ -95,15 +97,17 @@ for i in range(num_display):
         axes[1, i].set_title(f"PCA Reconstructed\n({pca_components} comps)", fontsize=10)
 
 plt.suptitle("Original vs. PCA-Reconstructed Faces", fontsize=14)
+plt.savefig(f'outs/4-3.png')
 plt.show()
 
 # -------------------------------
 #           EVR for PCA
 # -------------------------------
 plt.figure(figsize=(8, 5))
-plt.plot(np.cumsum(pca.explained_variance_ratio_), marker="o", linestyle="-", color="b")
+plt.plot(pca._cumulative_evr(), marker="o", linestyle="-", color="b")
 plt.xlabel("Number of Principal Components")
 plt.ylabel("Cumulative Explained Variance")
 plt.title("Cumulative Explained Variance Ratio for PCA on ORL Faces")
 plt.grid(True)
+plt.savefig(f'outs/4-4.png')
 plt.show()

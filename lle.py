@@ -109,6 +109,7 @@ if __name__ == "__main__":
     plt.title("LLE 2D Embedding of Swiss Roll")
     plt.xlabel("Component 1")
     plt.ylabel("Component 2")
+    plt.savefig('outs/3-1.png')
     plt.show()
 
 

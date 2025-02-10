@@ -33,6 +33,7 @@ def trustworthiness(D, D_embedded, *, n_neighbors=5):
     ind_X_embedded = np.argsort(D_embedded, axis=1)[:, :n_neighbors]
     
     # build an inverted index of neighbors in the input space
+    # inverted_index[i, j] stores the rank of point j in the original space, according to ind_X.
     inverted_index = np.zeros((n_samples, n_samples), dtype=int)
     ordered_indices = np.arange(n_samples + 1)
     inverted_index[ordered_indices[:-1, np.newaxis], ind_X] = ordered_indices[1:]

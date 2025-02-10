@@ -26,7 +26,7 @@ class PCA:
     
     def _create_cov(self, X):
         """Computes the covariance matrix."""
-        m = X.shape[0]  # Number of samples
+        m = X.shape[0]  
         return (X.T @ X) / m
 
     def _decompose(self, covariance_matrix):
@@ -52,7 +52,7 @@ class PCA:
 
     def _cumulative_evr(self):
         """Return the cumulative explained variance ratio."""
-        return np.cumsum(self.explained_variance_ratio_[:self.n_components])
+        return np.cumsum(self.explained_variance_ratio_)
     
     def transform(self, X):
         """
@@ -115,7 +115,7 @@ if __name__ == "__main__":
     ax3 = fig.add_subplot(133, projection='3d')
     ax3.scatter(X_reconstructed[:, 0], X_reconstructed[:, 1], X_reconstructed[:, 2], c=target, cmap='viridis', alpha=0.5)
     ax3.set_title("Reconstructed 3D Data")
-
+    plt.savefig('outs/1-1.png')
     plt.show()
     
     
